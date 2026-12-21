@@ -1,6 +1,9 @@
 package me.superckl.dpu.common.network;
 
+import java.util.List;
+
 import me.superckl.dpu.DPUMod;
+import me.superckl.dpu.common.data.ExcludifierData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -32,20 +35,6 @@ public final class DPUPayloads {
         }
     }
 
-    public record RemoveExclusion(int index) implements CustomPacketPayload {
-
-        public static final Type<RemoveExclusion> TYPE = new Type<>(id("remove_exclusion"));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, RemoveExclusion> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, RemoveExclusion::index,
-                RemoveExclusion::new);
-
-        @Override
-        public Type<RemoveExclusion> type() {
-            return TYPE;
-        }
-    }
-
     public record SetDeletion(int index, boolean delete) implements CustomPacketPayload {
 
         public static final Type<SetDeletion> TYPE = new Type<>(id("set_deletion"));
@@ -57,6 +46,20 @@ public final class DPUPayloads {
 
         @Override
         public Type<SetDeletion> type() {
+            return TYPE;
+        }
+    }
+
+    public record RemoveExclusions(List<Integer> indices) implements CustomPacketPayload {
+
+        public static final Type<RemoveExclusions> TYPE = new Type<>(id("remove_exclusions"));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, RemoveExclusions> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(ExcludifierData.MAX_ENTRIES)), RemoveExclusions::indices,
+                RemoveExclusions::new);
+
+        @Override
+        public Type<RemoveExclusions> type() {
             return TYPE;
         }
     }

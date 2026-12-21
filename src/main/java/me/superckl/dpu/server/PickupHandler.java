@@ -28,6 +28,10 @@ public class PickupHandler {
     public void onPickup(final ItemEntityPickupEvent.Pre event) {
         final Player player = event.getPlayer();
         final ItemEntity entity = event.getItemEntity();
+        // NeoForge fires the pre-event before the vanilla pickup-delay and target checks.
+        // The original Forge 1.7.10 event was fired only after those checks, so wait here too.
+        if (entity.hasPickUpDelay() || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID()))
+            return;
         final int delay = DPUConfig.trackTimer();
         if (delay > 0 && this.isBlocked(entity.getUUID(), player.getUUID())) {
             event.setCanPickup(TriState.FALSE);

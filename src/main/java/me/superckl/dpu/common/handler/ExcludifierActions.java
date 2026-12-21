@@ -1,5 +1,7 @@
 package me.superckl.dpu.common.handler;
 
+import java.util.TreeSet;
+
 import me.superckl.dpu.DPUConfig;
 import me.superckl.dpu.DPURegistries;
 import me.superckl.dpu.common.data.ExclusionEntry;
@@ -26,12 +28,15 @@ public final class ExcludifierActions {
         commit(player, held, updated, data);
     }
 
-    public static void handleRemove(final DPUPayloads.RemoveExclusion payload, final IPayloadContext context) {
+    public static void handleRemoveAll(final DPUPayloads.RemoveExclusions payload, final IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !canEdit(player))
             return;
         final ItemStack held = player.getMainHandItem();
         final ExcludifierData data = ExcludifierData.get(held);
-        commit(player, held, data.remove(payload.index()), data);
+        ExcludifierData updated = data;
+        for (final int index : new TreeSet<>(payload.indices()).descendingSet())
+            updated = updated.remove(index);
+        commit(player, held, updated, data);
     }
 
     public static void handleSetDeletion(final DPUPayloads.SetDeletion payload, final IPayloadContext context) {

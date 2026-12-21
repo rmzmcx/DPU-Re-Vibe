@@ -7,7 +7,7 @@ public final class DPUConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.BooleanValue ALLOW_DELETE = BUILDER
-            .comment("Whether excludifiers may delete matching dropped items.")
+            .comment("Whether excludifiers may delete matching dropped items when a player tries to pick them up.")
             .define("allowDelete", true);
 
     public static final ModConfigSpec.BooleanValue NO_CREATIVE_SEARCH = BUILDER
