@@ -1,56 +1,52 @@
 package me.superckl.dpu;
 
-import lombok.Getter;
-import me.superckl.dpu.common.reference.ModData;
-import me.superckl.dpu.common.reference.ModItems;
-import me.superckl.dpu.common.utlilty.LogHelper;
-import me.superckl.dpu.common.utlilty.VersionChecker;
-import me.superckl.dpu.proxy.IProxy;
-import net.minecraftforge.common.MinecraftForge;
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.Mod.EventHandler;
-import cpw.mods.fml.common.Mod.Instance;
-import cpw.mods.fml.common.SidedProxy;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import org.slf4j.Logger;
 
-@Mod(modid=ModData.MOD_ID, name=ModData.MOD_NAME, version=ModData.VERSION, guiFactory=ModData.GUI_FACTORY, canBeDeactivated = true)
-public class DPUMod {
+import com.mojang.logging.LogUtils;
 
-	@Instance(ModData.MOD_ID)
-	@Getter
-	private static DPUMod instance;
+import me.superckl.dpu.common.network.DPUNetwork;
+import me.superckl.dpu.common.network.DPUPayloads;
+import me.superckl.dpu.server.PickupHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-	@SidedProxy(clientSide=ModData.CLIENT_PROXY, serverSide=ModData.SERVER_PROXY)
-	@Getter
-	private static IProxy proxy;
+@Mod(DPUMod.MOD_ID)
+public final class DPUMod {
 
-	@Getter
-	private Config config;
+    public static final String MOD_ID = "dpu";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
-	@Getter
-	private VersionChecker versionChecker;
+    public DPUMod(final IEventBus modEventBus, final ModContainer modContainer) {
+        DPURegistries.register(modEventBus);
+        modEventBus.addListener(DPUNetwork::register);
+        modEventBus.addListener(DPUMod::onConfigReloading);
+        modContainer.registerConfig(ModConfig.Type.COMMON, DPUConfig.SPEC);
 
-	@EventHandler
-	public void preInit(final FMLPreInitializationEvent e){
-		LogHelper.info("Please note, you are running a beta version! Please report any bugs you find.");
-		this.config = new Config(e.getSuggestedConfigurationFile());
-		this.config.loadValues();
-		if(this.config.isVersionCheck())
-			this.versionChecker = VersionChecker.start(ModData.MOD_ID, ModData.VERSION, MinecraftForge.MC_VERSION);
-		ModItems.init();
-		DPUMod.proxy.registerHandlers();
-		DPUMod.proxy.registerBindings();
-	}
+        NeoForge.EVENT_BUS.register(new PickupHandler());
+        NeoForge.EVENT_BUS.addListener(DPUMod::onPlayerLogin);
+    }
 
-	@EventHandler
-	public void init(final FMLInitializationEvent e){}
+    private static void onPlayerLogin(final PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer)
+            sendConfig();
+    }
 
-	@EventHandler
-	public void postInit(final FMLPostInitializationEvent e){
-		ItemHandler.countItems();
-		LogHelper.info("Successfully enabled!");
-	}
+    private static void onConfigReloading(final ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == DPUConfig.SPEC)
+            sendConfig();
+    }
 
+    private static void sendConfig() {
+        if (ServerLifecycleHooks.getCurrentServer() != null)
+            PacketDistributor.sendToAllPlayers(
+                    new DPUPayloads.ConfigSync(DPUConfig.allowDelete(), DPUConfig.noCreativeSearch()));
+    }
 }

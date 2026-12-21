@@ -1,6 +1,42 @@
-DPU
-===
+# Don't Pick Up
 
-A simple mod allowing you to  not pickup certain items
+DPU 是一个 NeoForge 模组。它添加了排除器，让玩家选择哪些物品继续留在地面上。
 
-For a more in-depth description, visit the forum thread: http://www.minecraftforum.net/forums/mapping-and-modding/minecraft-mods/2270705-dpu-dont-pick-up
+本分支面向 Minecraft 1.21.1 与 NeoForge 21.1.x，需要 Java 21。
+
+## 功能
+
+- 右键排除器打开界面。在已选列表中左键移除条目，右键切换“拾取时删除”标记。
+- 搜索页可以按物品名称和提示文本筛选当前版本可用的物品。左键加入或移除，右键加入并标记删除。
+- 将鼠标移到背包中的物品上按 Shift 点击，可直接将其加入排除列表。
+- 按 X 切换主手排除器的停用状态。停用后，它不会拦截拾取。
+- 配方支持普通与简易两种模式。多个排除器可以合并列表，单个排除器可以清空列表。
+- 地牢宝箱有 15% 的概率额外生成一个排除器。
+
+## 配置
+
+配置文件为 `config/dpu-common.toml`，可在模组配置界面中编辑。
+
+| 配置项 | 默认值 | 作用 |
+| --- | --- | --- |
+| `allowDelete` | `true` | 允许带标记的条目销毁匹配的掉落物。 |
+| `noCreativeSearch` | `false` | 隐藏搜索页。服务端同步该限制。 |
+| `easyRecipe` | `false` | 边框改用石头，中心改用石按钮，底部改用石台阶。 |
+| `hotbarOnly` | `false` | 只检查快捷栏中的排除器。 |
+| `allowNbtClearing` | `true` | 允许通过合成清空排除列表。 |
+| `allowNbtCopying` | `true` | 允许通过合成合并排除列表。 |
+| `itemTrackTimer` | `20` | 拦截后缓存判定的刻数，设为 0 关闭缓存。 |
+| `shortenLife` | `false` | 缩短被拦截掉落物的剩余寿命。 |
+| `shortenLifeTo` | `600` | 被拦截掉落物的剩余寿命（刻）。 |
+
+## 构建
+
+```text
+./gradlew build
+```
+
+构建需要联网下载 NeoForge 与 Minecraft 制品。完成后，模组文件位于 `build/libs/`。
+
+## 1.21.1 适配
+
+排除列表和停用状态改存为自定义数据组件，随物品堆叠一起持久化与同步。旧的聊天栏更新检查依赖已下线的 Not Enough Mods 接口，NEI 搜索同步依赖旧版反射入口，这两项集成在本分支中移除。物品搜索改用当前客户端版本的创造模式搜索索引。

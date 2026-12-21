@@ -1,14 +1,25 @@
+### Gradle ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+### IDE ###
+.idea/
+.vscode/
+.settings/
 .classpath
-.gradle/*
 .project
-.settings/*
-eclipse/*
-bin/*
-Techne/*
-Logo/*
-/bin/
-build.bat
-desktop.ini
-eclipse.bat
-setup.bat
-src/main/resources/nei_at.cfg
+.factorypath
+.apt_generated
+*.iml
+*.ipr
+*.iws
+out/
+bin/
+
+### Minecraft runtime ###
+run/
+.run/
+eclipse/
+src/generated/resources/.cache/
