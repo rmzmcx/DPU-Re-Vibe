@@ -26,8 +26,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -45,10 +47,21 @@ public class ExcludifierScreen extends AbstractContainerScreen<ExcludifierMenu> 
     private static final int VISIBLE_ROWS = 3;
     private static final int VISIBLE_SLOTS = GRID_COLUMNS * VISIBLE_ROWS;
     private static final int TITLE_COLOR = 0x404040;
-    private static final int GUIDE_WIDTH = 120;
-    private static final int GUIDE_HEIGHT = 190;
+    private static final int GUIDE_WIDTH = 148;
+    private static final int GUIDE_MIN_WIDTH = 120;
+    private static final int GUIDE_HEIGHT = 192;
+    private static final int GUIDE_TOP_OFFSET = -24;
     private static final int GUIDE_GAP = 4;
-    private static final int GUIDE_PADDING = 8;
+    private static final int GUIDE_PADDING = 12;
+    private static final int GUIDE_SCREEN_MARGIN = 4;
+    private static final int GUIDE_TITLE_GAP = 3;
+    private static final int GUIDE_DIVIDER_GAP = 8;
+    private static final int GUIDE_LINE_SPACING = 3;
+    private static final int GUIDE_PARAGRAPH_GAP = 10;
+    private static final int GUIDE_MIN_PARAGRAPH_GAP = 5;
+    private static final int GUIDE_VERTICAL_PADDING = 8;
+    private static final String[] GUIDE_STEPS = {"gui.dpu.guide.step1", "gui.dpu.guide.step2",
+            "gui.dpu.guide.step3"};
 
     private final List<SearchEntry> searchIndex = new ArrayList<>();
     private final List<ItemStack> filteredSearch = new ArrayList<>();
@@ -65,6 +78,7 @@ public class ExcludifierScreen extends AbstractContainerScreen<ExcludifierMenu> 
     private EditBox searchBox;
     private Button modeButton;
     private Button confirmButton;
+    private int guideWidth = GUIDE_MIN_WIDTH;
 
     public ExcludifierScreen(final ExcludifierMenu menu, final Inventory playerInventory, final Component title) {
         super(menu, playerInventory, title);
@@ -75,6 +89,8 @@ public class ExcludifierScreen extends AbstractContainerScreen<ExcludifierMenu> 
     @Override
     protected void init() {
         super.init();
+        this.guideWidth = Math.max(GUIDE_MIN_WIDTH,
+                Math.min(GUIDE_WIDTH, this.leftPos - GUIDE_GAP - GUIDE_SCREEN_MARGIN));
         if (!this.searchAllowed())
             this.searchMode = false;
 
@@ -313,31 +329,60 @@ public class ExcludifierScreen extends AbstractContainerScreen<ExcludifierMenu> 
 
     @Override
     protected void renderBg(final GuiGraphics guiGraphics, final float partialTick, final int mouseX, final int mouseY) {
-        final int guideX = this.leftPos - GUIDE_GAP - GUIDE_WIDTH;
-        guiGraphics.fill(guideX, this.topPos, guideX + GUIDE_WIDTH, this.topPos + GUIDE_HEIGHT, 0xF21E2026);
-        guiGraphics.fill(guideX, this.topPos, guideX + 3, this.topPos + GUIDE_HEIGHT, 0xFFFFC857);
-        guiGraphics.fill(guideX + 3, this.topPos, guideX + GUIDE_WIDTH, this.topPos + 1, 0xFF777B86);
-        guiGraphics.fill(guideX + 3, this.topPos + GUIDE_HEIGHT - 1, guideX + GUIDE_WIDTH,
-                this.topPos + GUIDE_HEIGHT, 0xFF777B86);
-        guiGraphics.fill(guideX + GUIDE_WIDTH - 1, this.topPos, guideX + GUIDE_WIDTH,
-                this.topPos + GUIDE_HEIGHT, 0xFF777B86);
+        final int guideX = this.leftPos - GUIDE_GAP - this.guideWidth;
+        final int guideY = this.topPos + GUIDE_TOP_OFFSET;
+        TooltipRenderUtil.renderTooltipBackground(guiGraphics, guideX + 4, guideY + 4, this.guideWidth - 8,
+                GUIDE_HEIGHT - 8, 0);
         guiGraphics.blit(BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     private void renderGuide(final GuiGraphics guiGraphics) {
-        final int left = -GUIDE_GAP - GUIDE_WIDTH + GUIDE_PADDING;
-        final int textWidth = GUIDE_WIDTH - GUIDE_PADDING * 2;
-        int y = GUIDE_PADDING;
-        guiGraphics.drawString(this.font, Component.translatable("gui.dpu.guide.title"), left + 3, y, 0xFFD27D, false);
-        y += this.font.lineHeight + 2;
-        guiGraphics.fill(left + 3, y, left + textWidth, y + 1, 0xFF777B86);
-        y += 6;
-        for (final String key : new String[] {"gui.dpu.guide.search", "gui.dpu.guide.remove",
-                "gui.dpu.guide.delete", "gui.dpu.guide.add"}) {
-            final Component entry = Component.translatable(key);
-            guiGraphics.drawWordWrap(this.font, entry, left, y, textWidth, 0xE8E8E8);
-            y += this.font.split(entry, textWidth).size() * this.font.lineHeight + 4;
+        final int guideLeft = -GUIDE_GAP - this.guideWidth;
+        final int textLeft = guideLeft + GUIDE_PADDING;
+        final int textWidth = this.guideWidth - GUIDE_PADDING * 2;
+        final Component heading = Component.translatable("gui.dpu.guide.title");
+        final List<List<FormattedCharSequence>> paragraphs = new ArrayList<>(GUIDE_STEPS.length);
+        for (final String key : GUIDE_STEPS)
+            paragraphs.add(this.font.split(Component.translatable(key), textWidth));
+
+        int lineSpacing = GUIDE_LINE_SPACING;
+        int paragraphGap = GUIDE_PARAGRAPH_GAP;
+        final int maxHeight = GUIDE_HEIGHT - GUIDE_VERTICAL_PADDING * 2;
+        int contentHeight = this.guideContentHeight(paragraphs, lineSpacing, paragraphGap);
+        while (contentHeight > maxHeight && lineSpacing > 0) {
+            lineSpacing--;
+            contentHeight = this.guideContentHeight(paragraphs, lineSpacing, paragraphGap);
         }
+        while (contentHeight > maxHeight && paragraphGap > GUIDE_MIN_PARAGRAPH_GAP) {
+            paragraphGap--;
+            contentHeight = this.guideContentHeight(paragraphs, lineSpacing, paragraphGap);
+        }
+
+        int y = GUIDE_TOP_OFFSET + (GUIDE_HEIGHT - contentHeight) / 2;
+        final int titleX = guideLeft + (this.guideWidth - this.font.width(heading)) / 2;
+        guiGraphics.drawString(this.font, heading, titleX, y, 0xFFD27D, false);
+        y += this.font.lineHeight + GUIDE_TITLE_GAP;
+        guiGraphics.fill(textLeft + 3, y, textLeft + textWidth, y + 1, 0xFF777B86);
+        y += 1 + GUIDE_DIVIDER_GAP;
+        for (int p = 0; p < paragraphs.size(); p++) {
+            final List<FormattedCharSequence> lines = paragraphs.get(p);
+            for (int i = 0; i < lines.size(); i++) {
+                final FormattedCharSequence line = lines.get(i);
+                guiGraphics.drawString(this.font, line, textLeft, y, 0xE8E8E8, false);
+                if (i + 1 < lines.size())
+                    y += this.font.lineHeight + lineSpacing;
+            }
+            if (p + 1 < paragraphs.size())
+                y += this.font.lineHeight + paragraphGap;
+        }
+    }
+
+    private int guideContentHeight(final List<List<FormattedCharSequence>> paragraphs, final int lineSpacing,
+            final int paragraphGap) {
+        int height = this.font.lineHeight + GUIDE_TITLE_GAP + 1 + GUIDE_DIVIDER_GAP;
+        for (final List<FormattedCharSequence> lines : paragraphs)
+            height += lines.size() * this.font.lineHeight + Math.max(0, lines.size() - 1) * lineSpacing;
+        return height + Math.max(0, paragraphs.size() - 1) * paragraphGap;
     }
 
     @Override
