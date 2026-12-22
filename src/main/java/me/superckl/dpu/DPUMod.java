@@ -47,6 +47,7 @@ public final class DPUMod {
     private static void sendConfig() {
         if (ServerLifecycleHooks.getCurrentServer() != null)
             PacketDistributor.sendToAllPlayers(
-                    new DPUPayloads.ConfigSync(DPUConfig.allowDelete(), DPUConfig.noCreativeSearch()));
+                    new DPUPayloads.ConfigSync(DPUConfig.allowDelete(), DPUConfig.noCreativeSearch(),
+                            DPUConfig.easyRecipe(), DPUConfig.allowNbtCopying(), DPUConfig.allowNbtClearing()));
     }
 }

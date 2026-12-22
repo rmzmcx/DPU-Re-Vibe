@@ -35,5 +35,8 @@
   "dpu.configuration.shortenLife": "Shorten Lifespan",
   "dpu.configuration.shortenLife.tooltip": "Shorten the remaining lifetime of blocked item entities.",
   "dpu.configuration.shortenLifeTo": "Shorten Lifespan To",
-  "dpu.configuration.shortenLifeTo.tooltip": "Remaining lifetime in ticks for blocked item entities when Shorten Lifespan is enabled."
+  "dpu.configuration.shortenLifeTo.tooltip": "Remaining lifetime in ticks for blocked item entities when Shorten Lifespan is enabled.",
+  "dpu.jei.recipe.excludifier_copy.name": "Merge / Copy Filter Lists",
+  "dpu.jei.recipe.excludifier_clear.name": "Clear Filter List",
+  "dpu.jei.transfer.manual_only": "DPU: Place the filters manually; JEI does not offer one-click transfer for this recipe."
 }

@@ -10,7 +10,7 @@ public final class DPUNetwork {
     private DPUNetwork() {}
 
     public static void register(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar("4");
+        final PayloadRegistrar registrar = event.registrar("5");
         registrar.playToServer(DPUPayloads.AddExclusion.TYPE, DPUPayloads.AddExclusion.STREAM_CODEC,
                 ExcludifierActions::handleAdd);
         registrar.playToServer(DPUPayloads.RemoveExclusions.TYPE, DPUPayloads.RemoveExclusions.STREAM_CODEC,

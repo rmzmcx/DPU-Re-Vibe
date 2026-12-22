@@ -35,5 +35,8 @@
   "dpu.configuration.shortenLife": "缩短掉落物寿命",
   "dpu.configuration.shortenLife.tooltip": "缩短被拦截掉落物的剩余寿命。",
   "dpu.configuration.shortenLifeTo": "缩短后的寿命（刻）",
-  "dpu.configuration.shortenLifeTo.tooltip": "启用“缩短掉落物寿命”后，被拦截掉落物的剩余寿命（刻）。"
+  "dpu.configuration.shortenLifeTo.tooltip": "启用“缩短掉落物寿命”后，被拦截掉落物的剩余寿命（刻）。",
+  "dpu.jei.recipe.excludifier_copy.name": "合并 / 复制过滤器列表",
+  "dpu.jei.recipe.excludifier_clear.name": "清空过滤器列表",
+  "dpu.jei.transfer.manual_only": "DPU：此配方需手动摆放过滤器，JEI 不支持一键填充。"
 }

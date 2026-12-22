@@ -76,13 +76,17 @@ public final class DPUPayloads {
         }
     }
 
-    public record ConfigSync(boolean allowDelete, boolean noCreativeSearch) implements CustomPacketPayload {
+    public record ConfigSync(boolean allowDelete, boolean noCreativeSearch, boolean easyRecipe,
+            boolean allowNbtCopying, boolean allowNbtClearing) implements CustomPacketPayload {
 
         public static final Type<ConfigSync> TYPE = new Type<>(id("config_sync"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, ConfigSync> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.BOOL, ConfigSync::allowDelete,
                 ByteBufCodecs.BOOL, ConfigSync::noCreativeSearch,
+                ByteBufCodecs.BOOL, ConfigSync::easyRecipe,
+                ByteBufCodecs.BOOL, ConfigSync::allowNbtCopying,
+                ByteBufCodecs.BOOL, ConfigSync::allowNbtClearing,
                 ConfigSync::new);
 
         @Override
